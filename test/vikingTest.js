@@ -1,7 +1,7 @@
 import test, { suite } from 'node:test';
 import assert from 'node:assert';
 import State from '../state.js';
-import { Record } from 'viking';
+import { Model, Record } from 'viking';
 import { belongsTo, hasMany } from 'viking/record/associations';
 import '../plugins/viking.js';
 
@@ -21,6 +21,12 @@ class Fleet extends Record {
     static associations = [
         hasMany('ships', { model: Ship })
     ];
+}
+
+class Widget extends Model {
+    static schema = {
+        name: { type: 'string' }
+    };
 }
 
 class Captain extends Record {
@@ -92,5 +98,19 @@ suite('viking', () => {
         ships.setTarget([]);
         assert.equal(calls, 2);
         assert.equal(shipsState.value.length, 0);
+    });
+
+    test('state returns a State for an attribute on a plain Model', function () {
+        const widget = new Widget({ name: 'Gizmo' });
+        const nameState = widget.state('name');
+        assert(nameState instanceof State);
+        assert.equal(nameState.value, 'Gizmo');
+    });
+
+    test('state updates when a Model attribute changes', function () {
+        const widget = new Widget({ name: 'Gizmo' });
+        const nameState = widget.state('name');
+        widget.name = 'Gadget';
+        assert.equal(nameState.value, 'Gadget');
     });
 });
